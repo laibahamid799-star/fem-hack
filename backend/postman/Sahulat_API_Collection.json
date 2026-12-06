@@ -1,0 +1,491 @@
+{
+  "info": {
+    "name": "Sahulat Platform API (MERN + Socket.IO)",
+    "_postman_id": "a7b9f4e2-3c14-4d82-9a51-6e2f8c4d1090",
+    "description": "Complete Postman v2.1 API collection for the Sahulat Services Platform (Saylani IT FemHack 2026 - MWAD Final). Includes Auth & RBAC, Profile + Optional DP Upload, Provider Verification & Availability, Booking Lifecycle with Slot Conflict Prevention, Simulated Sahulat Wallet with Idempotent Payment & Receipt, Reviews & Rating Aggregation, Public Limited-Info Tracking, Notifications, and Admin Dashboard APIs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000", "type": "string" },
+    { "key": "customerToken", "value": "", "type": "string" },
+    { "key": "providerToken", "value": "", "type": "string" },
+    { "key": "adminToken", "value": "", "type": "string" },
+    { "key": "adminInviteCode", "value": "SAHULAT-ADMIN-2026", "type": "string" },
+    { "key": "serviceId", "value": "", "type": "string" },
+    { "key": "providerId", "value": "", "type": "string" },
+    { "key": "bookingId", "value": "", "type": "string" },
+    { "key": "trackingNumber", "value": "SH-2026-0001", "type": "string" },
+    { "key": "userId", "value": "", "type": "string" },
+    { "key": "notificationId", "value": "", "type": "string" },
+    { "key": "idempotencyKey", "value": "pay_demo_2026_unique_001", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Public Catalog",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] }
+          }
+        },
+        {
+          "name": "List Services (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/services", "host": ["{{baseUrl}}"], "path": ["api", "services"] }
+          }
+        },
+        {
+          "name": "List Verified Providers (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/services/providers/verified", "host": ["{{baseUrl}}"], "path": ["api", "services", "providers", "verified"] }
+          }
+        },
+        {
+          "name": "Public Booking Tracking (Limited Info)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/bookings/track/{{trackingNumber}}", "host": ["{{baseUrl}}"], "path": ["api", "bookings", "track", "{{trackingNumber}}"] }
+          }
+        },
+        {
+          "name": "Get Provider Open/Booked Slots by Date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/{{providerId}}/slots?date=2026-12-10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "providers", "{{providerId}}", "slots"],
+              "query": [{ "key": "date", "value": "2026-12-10" }]
+            }
+          }
+        },
+        {
+          "name": "List Provider Reviews (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/reviews/provider/{{providerId}}", "host": ["{{baseUrl}}"], "path": ["api", "reviews", "provider", "{{providerId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth, OTP & User Profile",
+      "item": [
+        {
+          "name": "Check Admin Slot Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/auth/admin-status", "host": ["{{baseUrl}}"], "path": ["api", "auth", "admin-status"] }
+          }
+        },
+        {
+          "name": "Register Customer (JSON or Multipart w/ optional avatar)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ayesha Khan\",\n  \"email\": \"ayesha@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"phone\": \"03001234567\",\n  \"area\": \"Gulshan-e-Iqbal\",\n  \"role\": \"Customer\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Register Provider",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bilal Ahmed\",\n  \"email\": \"bilal.provider@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"phone\": \"03119876543\",\n  \"area\": \"DHA Phase 6\",\n  \"role\": \"Provider\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Register Single Admin (Invite Code Required)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Platform Admin\",\n  \"email\": \"admin@example.com\",\n  \"password\": \"AdminPass123!\",\n  \"phone\": \"03000000001\",\n  \"area\": \"Clifton\",\n  \"role\": \"Admin\",\n  \"inviteCode\": \"{{adminInviteCode}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Verify Email OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ayesha@example.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/verify-email", "host": ["{{baseUrl}}"], "path": ["api", "auth", "verify-email"] }
+          }
+        },
+        {
+          "name": "Resend Verification OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ayesha@example.com\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/resend-otp", "host": ["{{baseUrl}}"], "path": ["api", "auth", "resend-otp"] }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ayesha@example.com\",\n  \"password\": \"SecurePass123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Get Current User Profile (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+          }
+        },
+        {
+          "name": "Update Profile & Optional DP Upload",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Ayesha Khan", "type": "text" },
+                { "key": "phone", "value": "03001234567", "type": "text" },
+                { "key": "area", "value": "Clifton", "type": "text" },
+                { "key": "avatar", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/profile", "host": ["{{baseUrl}}"], "path": ["api", "auth", "profile"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Provider Onboarding & Availability",
+      "item": [
+        {
+          "name": "Apply for Provider Verification (Multer Upload)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{providerToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "category", "value": "Home Services", "type": "text" },
+                { "key": "area", "value": "DHA Phase 6", "type": "text" },
+                { "key": "experienceYears", "value": "5", "type": "text" },
+                { "key": "bio", "value": "Certified inverter AC & electrical technician.", "type": "text" },
+                { "key": "cnicNumber", "value": "42101-1234567-1", "type": "text" },
+                { "key": "documents", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/api/providers/apply", "host": ["{{baseUrl}}"], "path": ["api", "providers", "apply"] }
+          }
+        },
+        {
+          "name": "Get My Provider Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{providerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/providers/me", "host": ["{{baseUrl}}"], "path": ["api", "providers", "me"] }
+          }
+        },
+        {
+          "name": "Update Provider Availability Calendar",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"days\": [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\"],\n  \"slots\": [\"09:00 AM\", \"11:00 AM\", \"02:00 PM\", \"04:00 PM\"]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/providers/availability", "host": ["{{baseUrl}}"], "path": ["api", "providers", "availability"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Booking Lifecycle & History",
+      "item": [
+        {
+          "name": "Create Booking (Checks Slot Conflict -> 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"providerId\": \"{{providerId}}\",\n  \"area\": \"Gulshan-e-Iqbal\",\n  \"address\": \"House 12-B, Block 7, Gulshan-e-Iqbal\",\n  \"scheduledDate\": \"2026-12-10\",\n  \"scheduledSlot\": \"11:00 AM\",\n  \"notes\": \"Please bring gas pressure gauge.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/bookings", "host": ["{{baseUrl}}"], "path": ["api", "bookings"] }
+          }
+        },
+        {
+          "name": "List My Bookings (Role-Scoped)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/bookings", "host": ["{{baseUrl}}"], "path": ["api", "bookings"] }
+          }
+        },
+        {
+          "name": "Get Single Booking + Immutable History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/bookings/{{bookingId}}", "host": ["{{baseUrl}}"], "path": ["api", "bookings", "{{bookingId}}"] }
+          }
+        },
+        {
+          "name": "Update Booking Status (Provider/Customer/Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{providerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Accepted\",\n  \"note\": \"Accepted job and preparing tools.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "bookings", "{{bookingId}}", "status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Simulated Sahulat Wallet & Receipt",
+      "item": [
+        {
+          "name": "Get Wallet Balance & Transactions (Customer)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/wallet", "host": ["{{baseUrl}}"], "path": ["api", "wallet"] }
+          }
+        },
+        {
+          "name": "Top-Up Simulated Cash (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 2500\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/wallet/topup", "host": ["{{baseUrl}}"], "path": ["api", "wallet", "topup"] }
+          }
+        },
+        {
+          "name": "Pay Booking from Wallet (Idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-idempotency-key", "value": "{{idempotencyKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idempotencyKey\": \"{{idempotencyKey}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/wallet/pay/{{bookingId}}", "host": ["{{baseUrl}}"], "path": ["api", "wallet", "pay", "{{bookingId}}"] }
+          }
+        },
+        {
+          "name": "Get Booking Payment Receipt",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/wallet/receipt/{{bookingId}}", "host": ["{{baseUrl}}"], "path": ["api", "wallet", "receipt", "{{bookingId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Reviews & Rating Aggregation",
+      "item": [
+        {
+          "name": "Submit Review for Completed Booking (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Arrived on time and serviced the inverter AC thoroughly.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/reviews/{{bookingId}}", "host": ["{{baseUrl}}"], "path": ["api", "reviews", "{{bookingId}}"] }
+          }
+        },
+        {
+          "name": "Get My Submitted Reviews (Customer)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/reviews/my", "host": ["{{baseUrl}}"], "path": ["api", "reviews", "my"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Notifications",
+      "item": [
+        {
+          "name": "List My Notifications + Unread Count",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/notifications", "host": ["{{baseUrl}}"], "path": ["api", "notifications"] }
+          }
+        },
+        {
+          "name": "Mark Single Notification Read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/notifications/{{notificationId}}/read", "host": ["{{baseUrl}}"], "path": ["api", "notifications", "{{notificationId}}", "read"] }
+          }
+        },
+        {
+          "name": "Mark All Notifications Read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/notifications/read-all", "host": ["{{baseUrl}}"], "path": ["api", "notifications", "read-all"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Admin Dashboard (Single Admin)",
+      "item": [
+        {
+          "name": "Admin Overview + Simulated Revenue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/overview", "host": ["{{baseUrl}}"], "path": ["api", "admin", "overview"] }
+          }
+        },
+        {
+          "name": "List All Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/users", "host": ["{{baseUrl}}"], "path": ["api", "admin", "users"] }
+          }
+        },
+        {
+          "name": "Inspect Single User Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api", "admin", "users", "{{userId}}"] }
+          }
+        },
+        {
+          "name": "Toggle User Active Status (Self-Deactivation Blocked)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/admin/users/{{userId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "admin", "users", "{{userId}}", "status"] }
+          }
+        },
+        {
+          "name": "Verify / Reject Provider Application",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Approved\",\n  \"rejectionReason\": \"\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/admin/providers/{{providerId}}/verify", "host": ["{{baseUrl}}"], "path": ["api", "admin", "providers", "{{providerId}}", "verify"] }
+          }
+        },
+        {
+          "name": "Filter Bookings (Status / Category / Area / Search)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/bookings?status=&category=&area=&search=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "bookings"],
+              "query": [
+                { "key": "status", "value": "" },
+                { "key": "category", "value": "" },
+                { "key": "area", "value": "" },
+                { "key": "search", "value": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create New Service (with PKR Fee)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Solar Inverter Maintenance\",\n  \"category\": \"Home Services\",\n  \"description\": \"Full hybrid inverter checkup, battery health test, and panel cleaning.\",\n  \"price\": 3000,\n  \"durationLabel\": \"2 hrs\",\n  \"areaCoverage\": [\"DHA Phase 6\", \"Clifton\", \"Gulshan-e-Iqbal\"]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/admin/services", "host": ["{{baseUrl}}"], "path": ["api", "admin", "services"] }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #f6f9fd;
+    color: #16191d;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    background-color: #f6f9fd;
+    color: #16191d;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Crisp Cobalt Blue diagonal-hatch bar pattern for active chart bar */
+.bar-hatch-active {
+  background-color: #125fd6;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.16) 0px,
+    rgba(255, 255, 255, 0.16) 2px,
+    transparent 2px,
+    transparent 10px
+  );
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft dotted map backdrop inspired by reference */
+.hero-mesh-bg {
+  background: radial-gradient(circle at 82% 28%, rgba(18, 95, 214, 0.09), transparent 46%),
+    radial-gradient(circle at 15% 80%, rgba(242, 140, 56, 0.06), transparent 42%),
+    linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+}
